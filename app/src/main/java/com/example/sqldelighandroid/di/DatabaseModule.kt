@@ -5,6 +5,8 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.example.sqldelight.cache.AppDatabase
 import com.example.sqldelight.cache.MovieQueries
+import com.example.sqldelighandroid.data.local.MovieLocalDataSource
+import com.example.sqldelighandroid.data.local.SqlDelightMovieLocalDataSource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -27,4 +29,9 @@ object DatabaseModule {
 
     @Provides
     fun provideMovieQueries(database: AppDatabase): MovieQueries = database.movieQueries
+
+    @Provides
+    fun provideMovieLocalDataSource(movieQueries: MovieQueries): MovieLocalDataSource {
+        return SqlDelightMovieLocalDataSource(movieQueries)
+    }
 }

@@ -1,6 +1,7 @@
 package com.example.sqldelighandroid.di
 
 import com.example.sqldelighandroid.BuildConfig
+import com.example.sqldelighandroid.data.remote.ApiKeyInterceptor
 import com.example.sqldelighandroid.data.remote.FlowCallAdapterFactory
 import com.example.sqldelighandroid.data.remote.MovieService
 import dagger.Module
@@ -18,7 +19,13 @@ import javax.inject.Singleton
 object NetworkModule {
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideApiKeyInterceptor(): ApiKeyInterceptor {
+        return ApiKeyInterceptor(BuildConfig.TMDB_API_KEY)
+    }
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(apiKeyInterceptor: ApiKeyInterceptor): OkHttpClient {
         val builder = OkHttpClient.Builder()
         if (BuildConfig.DEBUG) {
             val interceptor = HttpLoggingInterceptor().apply {
@@ -26,6 +33,7 @@ object NetworkModule {
             }
             builder.addInterceptor(interceptor)
         }
+        builder.addInterceptor(apiKeyInterceptor)
         return builder.build()
     }
 
